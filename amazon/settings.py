@@ -18,10 +18,12 @@ from django.core.exceptions import ImproperlyConfigured
 
 # Production settings from environment variables
 ON_RAILWAY = bool(os.environ.get("RAILWAY_ENVIRONMENT_ID"))
+ON_VERCEL = os.environ.get("VERCEL") == "1"
+DEPLOYED = ON_RAILWAY or ON_VERCEL
 COLLECTING_STATIC = "collectstatic" in sys.argv
 SECRET_KEY = os.environ.get("SECRET_KEY")
-if ON_RAILWAY and not COLLECTING_STATIC and not SECRET_KEY:
-    raise ImproperlyConfigured("Set SECRET_KEY on the Railway backend service.")
+if DEPLOYED and not COLLECTING_STATIC and not SECRET_KEY:
+    raise ImproperlyConfigured("Set SECRET_KEY on the deployed backend.")
 SECRET_KEY = SECRET_KEY or "django-insecure-local-development-only"
 DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = [
@@ -34,9 +36,10 @@ if ON_RAILWAY:
     railway_domain = os.environ.get("RAILWAY_PUBLIC_DOMAIN")
     if railway_domain:
         ALLOWED_HOSTS.append(railway_domain)
-
-# Ensure the staticfiles directory exists
-os.makedirs(os.path.join(Path(__file__).resolve().parent.parent, 'staticfiles'), exist_ok=True)
+if ON_VERCEL:
+    for name in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+        if domain := os.environ.get(name):
+            ALLOWED_HOSTS.append(domain)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -150,10 +153,12 @@ if COLLECTING_STATIC:
     }
 elif database_url:
     DATABASES = {
-        "default": dj_database_url.parse(database_url, conn_max_age=60, ssl_require=True),
+        "default": dj_database_url.parse(
+            database_url, conn_max_age=0 if ON_VERCEL else 60, ssl_require=True
+        ),
     }
-elif ON_RAILWAY:
-    raise ImproperlyConfigured("Set DATABASE_URL on the Railway backend service.")
+elif DEPLOYED:
+    raise ImproperlyConfigured("Set DATABASE_URL on the deployed backend.")
 else:
     DATABASES = {
         "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"},
@@ -213,7 +218,7 @@ LOGGING_HANDLERS = {
     },
 }
 
-if os.name != 'nt':  # Only add file handler on non-Windows (e.g., Railway)
+if os.name != 'nt' and not ON_VERCEL:
     LOGGING_HANDLERS['file'] = {
         'class': 'logging.FileHandler',
         'filename': '/tmp/django.log',
@@ -232,4 +237,4 @@ LOGGING = {
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True 
+CSRF_COOKIE_SECURE = True
