@@ -19,7 +19,8 @@ from django.core.exceptions import ImproperlyConfigured
 # Production settings from environment variables
 ON_RAILWAY = bool(os.environ.get("RAILWAY_ENVIRONMENT_ID"))
 ON_VERCEL = os.environ.get("VERCEL") == "1"
-DEPLOYED = ON_RAILWAY or ON_VERCEL
+ON_RENDER = os.environ.get("RENDER") == "true"
+DEPLOYED = ON_RAILWAY or ON_VERCEL or ON_RENDER
 COLLECTING_STATIC = "collectstatic" in sys.argv
 SECRET_KEY = os.environ.get("SECRET_KEY")
 if DEPLOYED and not COLLECTING_STATIC and not SECRET_KEY:
@@ -40,6 +41,8 @@ if ON_VERCEL:
     for name in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
         if domain := os.environ.get(name):
             ALLOWED_HOSTS.append(domain)
+if ON_RENDER and (render_hostname := os.environ.get("RENDER_EXTERNAL_HOSTNAME")):
+    ALLOWED_HOSTS.append(render_hostname)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
