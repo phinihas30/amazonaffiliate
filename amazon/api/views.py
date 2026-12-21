@@ -5,7 +5,7 @@ from django.http import HttpResponseRedirect
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-class ProductViewSet(viewsets.ModelViewSet):
+class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = AffiliateProduct.objects.all()
     serializer_class = AffiliateProductSerializer
     filter_backends = [filters.OrderingFilter]

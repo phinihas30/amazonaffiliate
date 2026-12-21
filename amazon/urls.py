@@ -1,13 +1,17 @@
 from django.contrib import admin
-from django.urls import path, include
-from django.conf import settings
-from django.conf.urls.static import static
+from django.http import JsonResponse
+from django.urls import include, path
+from django.views.decorators.http import require_safe
+
+
+@require_safe
+def health(request):
+    # Keep liveness checks independent of the serverless database.
+    return JsonResponse({"status": "ok"})
+
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('api/', include('amazon.api.urls')),
+    path("healthz/", health, name="health"),
+    path("admin/", admin.site.urls),
+    path("api/", include("amazon.api.urls")),
 ]
-
-# Serve static files during development
-if settings.DEBUG:
-    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
