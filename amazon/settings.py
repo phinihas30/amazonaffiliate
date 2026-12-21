@@ -14,11 +14,26 @@ from pathlib import Path
 import os
 import dj_database_url
 import sys
+from django.core.exceptions import ImproperlyConfigured
 
 # Production settings from environment variables
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-oi$5*2q0aof6!i)%1!1-y=ysy($-#eksoj0i3s%546j0q2db!%')
-DEBUG = os.environ.get('DEBUG', 'False') == 'True'
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
+ON_RAILWAY = bool(os.environ.get("RAILWAY_ENVIRONMENT_ID"))
+COLLECTING_STATIC = "collectstatic" in sys.argv
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if ON_RAILWAY and not COLLECTING_STATIC and not SECRET_KEY:
+    raise ImproperlyConfigured("Set SECRET_KEY on the Railway backend service.")
+SECRET_KEY = SECRET_KEY or "django-insecure-local-development-only"
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if host.strip()
+]
+if ON_RAILWAY:
+    ALLOWED_HOSTS.append("healthcheck.railway.app")
+    railway_domain = os.environ.get("RAILWAY_PUBLIC_DOMAIN")
+    if railway_domain:
+        ALLOWED_HOSTS.append(railway_domain)
 
 # Ensure the staticfiles directory exists
 os.makedirs(os.path.join(Path(__file__).resolve().parent.parent, 'staticfiles'), exist_ok=True)
@@ -125,36 +140,24 @@ WSGI_APPLICATION = 'amazon.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
-# Default: use SQLite for local development
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
-    }
-}
+database_url = os.environ.get("DATABASE_URL")
+if "migrate" in sys.argv:
+    database_url = os.environ.get("DATABASE_URL_UNPOOLED") or database_url
 
-# If DATABASE_URL is set (e.g., in Railway), use PostgreSQL
-DATABASE_URL = os.environ.get('DATABASE_URL')
-if DATABASE_URL:
-    try:
-        DATABASES['default'] = dj_database_url.config(conn_max_age=600, ssl_require=True)
-    except Exception as e:
-        print(f"Database configuration error: {e}")
-        # Fallback to SQLite for development if DATABASE_URL is malformed
-        if DEBUG:
-            print("Falling back to SQLite for development")
-        else:
-            raise
-
-# For collectstatic during build phase when database might not be available
-import sys
-if 'collectstatic' in sys.argv:
-    DATABASES['default'] = {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': ':memory:',
+if COLLECTING_STATIC:
+    DATABASES = {
+        "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"},
     }
-    # Disable database-dependent apps during collectstatic
-    INSTALLED_APPS = [app for app in INSTALLED_APPS if app != 'amazon.api']
+elif database_url:
+    DATABASES = {
+        "default": dj_database_url.parse(database_url, conn_max_age=60, ssl_require=True),
+    }
+elif ON_RAILWAY:
+    raise ImproperlyConfigured("Set DATABASE_URL on the Railway backend service.")
+else:
+    DATABASES = {
+        "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"},
+    }
 
 
 # Password validation
