@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 655 100" fill-rule="evenodd">
+  <title>PickMeTrend</title>
+  <g transform="translate(1 -1)">
+    <path fill="#ffc525" d="M5 48 45 8Q49 4 56 4H85Q96 4 96 15V44Q96 51 92 55L52 95Q45 102 38 95L5 62Q-2 55 5 48Z"/>
+    <circle cx="77" cy="23" r="7.5" fill="#1c2024"/>
+    <path d="m26 54 13 13 25-26" fill="none" stroke="#1c2024" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g fill="#fff">
+    <path transform="translate(114)" d="M0 79V15H27C43 15 52 24 52 38C52 51 43 61 26 61H14V79ZM14 49H26Q38 49 38 38Q38 27 26 27H14Z"/>
+    <circle cx="179.5" cy="17" r="7.8"/>
+    <path d="M173 31H186V79H173Z"/>
+    <path transform="translate(192)" d="M46 40 37 48Q32 42 26 42C18 42 13 47 13 55S18 68 26 68Q32 68 37 62L46 70Q39 80 25 80C10 80 0 69 0 55S10 30 25 30Q39 30 46 40Z"/>
+    <path transform="translate(243)" d="M0 79V12H13V50L31 31H47L28 51L48 79H32L19 60L13 66V79Z"/>
+    <path transform="translate(297)" d="M0 79V15H15L34 46L53 15H68V79H54V37L35 67H33L14 37V79Z"/>
+    <path transform="translate(372)" d="M48 58H13Q14 69 26 69Q34 69 39 63L47 70Q39 80 25 80C10 80 0 70 0 55C0 41 10 30 25 30C41 30 50 42 48 58ZM13 50H36Q35 40 25 40Q15 40 13 50Z"/>
+  </g>
+  <g fill="#ffc525">
+    <path transform="translate(414)" d="M0 15H54V28H34V79H20V28H0Z"/>
+    <path transform="translate(460)" d="M0 79V31H13V40Q18 29 31 30V44C20 43 13 49 13 61V79Z"/>
+    <path transform="translate(493)" d="M48 58H13Q14 69 26 69Q34 69 39 63L47 70Q39 80 25 80C10 80 0 70 0 55C0 41 10 30 25 30C41 30 50 42 48 58ZM13 50H36Q35 40 25 40Q15 40 13 50Z"/>
+    <path transform="translate(548)" d="M0 79V31H13V37Q18 30 28 30C39 30 46 37 46 50V79H33V53Q33 42 24 42Q13 42 13 54V79Z"/>
+    <path transform="translate(600)" d="M51 12V79H38V73Q33 80 23 80C10 80 0 70 0 55S10 30 23 30Q33 30 38 37V12ZM38 55C38 47 33 42 26 42S13 47 13 55S19 68 26 68S38 63 38 55Z"/>
+  </g>
+</svg>

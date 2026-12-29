@@ -1,0 +1,104 @@
+{% extends "admin/index.html" %}
+{% load pmt_dashboard log %}
+
+{% block coltype %}{% if app_label %}{{ block.super }}{% else %}pmt-overview{% endif %}{% endblock %}
+{% block content_title %}{% if app_label %}{{ block.super }}{% endif %}{% endblock %}
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+{% if app_label %}
+  {{ block.super }}
+{% else %}
+  {% product_overview as catalog %}
+  <div class="pmt-heading">
+    <h1>Dashboard</h1>
+    {% if catalog.add_url %}
+      <a class="pmt-primary" href="{{ catalog.add_url }}">{% include "admin/pmt_icon.html" with icon="plus" %}Add product</a>
+    {% endif %}
+  </div>
+  {% if catalog.list_url %}
+    <nav class="pmt-stats pmt-panel" aria-label="Product overview">
+      {% for label, count, query in catalog.stats %}
+        <a href="{{ catalog.list_url }}{{ query }}"><span>{{ label }}</span><strong>{{ count }}</strong></a>
+      {% endfor %}
+    </nav>
+  {% endif %}
+  <div class="pmt-columns{% if not catalog.list_url %} no-catalog{% endif %}">
+    {% if catalog.list_url %}
+    <section class="pmt-panel pmt-products">
+      <div class="pmt-section-title">
+        <h2>Latest products</h2>
+        <a href="{{ catalog.list_url }}">View all{% include "admin/pmt_icon.html" with icon="right" %}</a>
+      </div>
+      {% if catalog.rows %}
+        <div class="pmt-row pmt-labels" aria-hidden="true">
+          <span>Product</span><span>Price</span><span>Rating</span><span>Review</span>
+        </div>
+        {% for row in catalog.rows %}
+          {% with item=row.item %}
+          <a class="pmt-row pmt-product" href="{{ row.url }}" title="{{ item.name }}">
+            <div class="pmt-item">
+              <div class="pmt-photo">
+                {% if item.product_image_link %}<img src="{{ item.product_image_link }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+              </div>
+              <div class="pmt-description">
+                <strong>{{ row.label }}</strong>
+                <div class="pmt-meta">
+                  <time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:"j M Y" }}</time>
+                  {% if item.is_featured %}<span>{% include "admin/pmt_icon.html" with icon="bookmark" %}Featured</span>{% endif %}
+                </div>
+              </div>
+            </div>
+            <span class="pmt-price">₹{{ item.price|floatformat:"-2g" }}</span>
+            <span class="pmt-rating">
+              {% if item.rating %}{% include "admin/pmt_icon.html" with icon="star" %}{{ item.rating }}<span class="visually-hidden"> out of 5</span>{% else %}—{% endif %}
+            </span>
+            <span class="pmt-state{% if item.review_published %} published{% endif %}">{{ item.review_published|yesno:"Published,Unpublished" }}</span>
+            {% include "admin/pmt_icon.html" with icon="right" %}
+          </a>
+          {% endwith %}
+        {% endfor %}
+      {% else %}<p class="pmt-empty">No products yet</p>{% endif %}
+    </section>
+    {% endif %}
+    <aside class="pmt-side">
+      <section class="pmt-panel">
+        <div class="pmt-section-title"><h2>Recent activity</h2></div>
+        {% get_admin_log 10 as actions for_user user %}
+        {% if actions %}
+          <ol class="pmt-activity">
+            {% for entry in actions %}
+              <li>
+                <span class="pmt-event">
+                  {% if entry.is_addition %}{% include "admin/pmt_icon.html" with icon="plus" %}
+                  {% elif entry.is_deletion %}{% include "admin/pmt_icon.html" with icon="remove" %}
+                  {% else %}{% include "admin/pmt_icon.html" with icon="edit" %}{% endif %}
+                </span>
+                <div>
+                  {% if not entry.is_deletion and entry.get_admin_url %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+                  {% else %}<span>{{ entry.object_repr }}</span>{% endif %}
+                  <small>{% if entry.is_addition %}Added{% elif entry.is_deletion %}Deleted{% else %}Edited{% endif %} · <time datetime="{{ entry.action_time|date:'c' }}">{{ entry.action_time|date:"j M, H:i" }} UTC</time></small>
+                </div>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}<p class="pmt-empty">Your recent changes will appear here.</p>{% endif %}
+      </section>
+      {% for app in app_list %}
+        {% if app.app_label != 'api' %}
+        <section class="pmt-panel pmt-access">
+          <div class="pmt-section-title"><h2><a href="{{ app.app_url }}">{% if app.app_label == 'auth' %}Team access{% else %}{{ app.name }}{% endif %}</a></h2></div>
+          {% for model in app.models %}
+            <div class="pmt-access-row">
+              {% include "admin/pmt_icon.html" with icon=model.name %}
+              {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}<span>{{ model.name }}</span>{% endif %}
+              {% if model.add_url %}<a href="{{ model.add_url }}" class="pmt-add" aria-label="Add {{ model.object_name|lower }}">{% include "admin/pmt_icon.html" with icon="plus" %}Add</a>{% endif %}
+            </div>
+          {% endfor %}
+        </section>
+        {% endif %}
+      {% empty %}<p>You don’t have permission to view or edit any items.</p>{% endfor %}
+    </aside>
+  </div>
+{% endif %}
+{% endblock %}

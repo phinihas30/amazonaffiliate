@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>PickMeTrend</title>
+  <g>
+    <path fill="#ffc525" d="M5 48 45 8Q49 4 56 4H85Q96 4 96 15V44Q96 51 92 55L52 95Q45 102 38 95L5 62Q-2 55 5 48Z"/>
+    <circle cx="77" cy="23" r="7.5" fill="#1c2024"/>
+    <path d="m26 54 13 13 25-26" fill="none" stroke="#1c2024" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

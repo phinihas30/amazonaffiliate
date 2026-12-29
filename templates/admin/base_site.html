@@ -1,0 +1,45 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | PickMeTrend Admin{% endblock %}
+{% block responsive %}
+  {{ block.super }}
+  <link rel="icon" type="image/svg+xml" href="{% static 'pickmetrend/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'pickmetrend/admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <a class="pmt-brand" href="{% url 'admin:index' %}">
+    <img src="{% static 'pickmetrend/wordmark.svg' %}" width="655" height="100" alt="PickMeTrend">
+    <span>Admin</span>
+  </a>
+  {% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+
+{% block usertools %}
+  {% if has_permission %}
+  <div id="user-tools">
+    {% if site_url %}
+      <a class="store-link" href="{% if site_url == '/' %}https://pickmetrend.in/{% else %}{{ site_url }}{% endif %}" aria-label="View store">
+        <span>View store</span>{% include "admin/pmt_icon.html" with icon="external" %}
+      </a>
+    {% endif %}
+    {% include "admin/color_theme_toggle.html" %}
+    <details class="pmt-account">
+      <summary aria-label="Account for {{ user.get_username }}">
+        <span class="initial">{% firstof user.first_name|first|upper user.get_username|first|upper %}</span>
+        <span class="account-name">{% firstof user.get_short_name user.get_username %}</span>
+        {% include "admin/pmt_icon.html" with icon="down" %}
+      </summary>
+      <div class="account-items">
+        {% url 'django-admindocs-docroot' as docsroot %}
+        {% if docsroot %}<a href="{{ docsroot }}">{% translate 'Documentation' %}</a>{% endif %}
+        {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">{% translate 'Change password' %}</a>{% endif %}
+        <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+          {% csrf_token %}<button type="submit">{% translate 'Log out' %}</button>
+        </form>
+      </div>
+    </details>
+  </div>
+  {% endif %}
+{% endblock %}
