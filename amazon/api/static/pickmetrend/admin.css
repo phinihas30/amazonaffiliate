@@ -301,6 +301,46 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--highlight); }
 #content #affiliateproduct_form textarea { height: 112px; resize: vertical; }
 #content #affiliateproduct_form textarea[name="review_content"] { height: 280px; }
 #content #affiliateproduct_form textarea[name="affiliate_full_link"] { height: 84px; }
+
+/* The whole SEO disclosure is the heading, including its clickable arrow. */
+#affiliateproduct_form .collapse summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-inline: -8px; padding: 12px 16px; border: 0; border-radius: 11px;
+    background: var(--darkened-bg); color: var(--body-fg); list-style: none;
+}
+#affiliateproduct_form .collapse summary::-webkit-details-marker { display: none; }
+#affiliateproduct_form .collapse summary h2 {
+    margin: 0; padding: 0; border: 0; background: transparent;
+}
+#affiliateproduct_form .collapse summary::after {
+    content: ""; flex: none; width: 8px; height: 8px;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+}
+#affiliateproduct_form .collapse details[open] > summary { border-radius: 11px 11px 0 0; }
+#affiliateproduct_form .collapse details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+
+/* Use available space in the editor, which varies with the sidebar. */
+#affiliateproduct_form .submit-row {
+    container: product-actions / inline-size;
+    flex-flow: row wrap; gap: 10px; padding: 12px;
+}
+#affiliateproduct_form .submit-row :is(input, a) {
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; height: auto; min-height: 44px;
+}
+#affiliateproduct_form .submit-row .deletelink { margin-inline-start: auto; }
+@container product-actions (width < 600px) {
+    #affiliateproduct_form .submit-row :is(input, a) {
+        flex: 1 0 100%; margin: 0; padding-inline: 8px; white-space: normal;
+    }
+}
+@container product-actions (380px <= width < 600px) {
+    #affiliateproduct_form .submit-row:has(> .deletelink) :is(input, a) {
+        flex-basis: calc(50% - 5px);
+    }
+}
+
 #changelist #toolbar { border-radius: 12px 0 0; padding: 16px; }
 #changelist #toolbar form #searchbar { height: 40px; padding: 8px; }
 #changelist #toolbar form input[type="submit"], #changelist .actions button.button {
